@@ -169,7 +169,10 @@ abstract class BaseCroppableImageController extends ChangeNotifier {
       data.transformedImageQuad,
     );
 
-    if (data.cropShape.type != CropShapeType.heart) {
+    if (data.cropShape.type != CropShapeType.heart &&
+        data.cropShape.type != CropShapeType.compressedHeart &&
+        data.cropShape.type != CropShapeType.capsule &&
+        data.cropShape.type != CropShapeType.flower) {
       return normalizedAabb.rect;
     }
 

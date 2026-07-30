@@ -479,6 +479,10 @@ class DefaultCupertinoCroppableImageControllerState
         return pentagonCropShapeFn;
       case CropShapeType.roundedSquare:
         return roundedSquareCropShapeFn;
+      case CropShapeType.capsule:
+        return archCapsuleShapeFn;
+      case CropShapeType.flower:
+        return flowerShapeFn;
       default:
         return aabbCropShapeFn;
     }

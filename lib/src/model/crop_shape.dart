@@ -137,7 +137,12 @@ class CropShape extends Equatable {
             size.width / (bounds.width / 0.9),
             size.height / bounds.bottom,
           )
-        : size.shortestSide / bounds.shortestSide;
+        : type == CropShapeType.capsule
+            ? math.min(
+                size.width / bounds.width,
+                size.height / bounds.height,
+              )
+            : size.shortestSide / bounds.shortestSide;
     return getTransformedPath(Offset.zero, scale);
   }
 
@@ -541,7 +546,7 @@ CropShape flowerShapeFn(vg.PathBuilder builder, Size size) {
   final path = builder.close().toPath();
 
   return CropShape(
-    type: CropShapeType.custom,
+    type: CropShapeType.flower,
     path: path,
     vgPath: path,
   );
@@ -550,32 +555,69 @@ CropShape flowerShapeFn(vg.PathBuilder builder, Size size) {
 CropShape archCapsuleShapeFn(vg.PathBuilder builder, Size size) {
   final w = size.width;
   final h = size.height;
-
-  final r = w / 2; // 🔥 FIX: always half width
   const k = 0.5522847498;
 
-  final path = builder
-      .moveTo(0, r)
+  late final vg.Path path;
 
-      // 🔵 TOP LEFT ARC
-      .cubicTo(0, r * (1 - k), r * (1 - k), 0, r, 0)
+  if ((w - h).abs() <= 0.05 * math.max(w, h)) {
+    // 🔲 SQUARE IMAGE: draw a vertical capsule centered horizontally
+    final capW = w * 0.6;
+    final r = capW / 2;
+    final leftX = (w - capW) / 2;
+    final rightX = leftX + capW;
 
-      // 🔵 TOP RIGHT ARC
-      .cubicTo(r * (1 + k), 0, w, r * (1 - k), w, r)
-
-      // ✅ RIGHT SIDE
-      .lineTo(w, h - r)
-
-      // 🔵 BOTTOM RIGHT ARC
-      .cubicTo(w, h - r * (1 - k), r * (1 + k), h, r, h)
-
-      // 🔵 BOTTOM LEFT ARC
-      .cubicTo(r * (1 - k), h, 0, h - r * (1 - k), 0, h - r)
-      .close()
-      .toPath();
+    path = builder
+        .moveTo(leftX, r)
+        // 🔵 TOP LEFT ARC
+        .cubicTo(leftX, r * (1 - k), leftX + r * (1 - k), 0, leftX + r, 0)
+        // 🔵 TOP RIGHT ARC
+        .cubicTo(rightX - r * (1 - k), 0, rightX, r * (1 - k), rightX, r)
+        // ✅ RIGHT SIDE
+        .lineTo(rightX, h - r)
+        // 🔵 BOTTOM RIGHT ARC
+        .cubicTo(rightX, h - r * (1 - k), rightX - r * (1 - k), h, leftX + r, h)
+        // 🔵 BOTTOM LEFT ARC
+        .cubicTo(leftX + r * (1 - k), h, leftX, h - r * (1 - k), leftX, h - r)
+        .close()
+        .toPath();
+  } else if (w < h) {
+    final r = w / 2;
+    path = builder
+        .moveTo(0, r)
+        // 🔵 TOP LEFT ARC
+        .cubicTo(0, r * (1 - k), r * (1 - k), 0, r, 0)
+        // 🔵 TOP RIGHT ARC
+        .cubicTo(r * (1 + k), 0, w, r * (1 - k), w, r)
+        // ✅ RIGHT SIDE
+        .lineTo(w, h - r)
+        // 🔵 BOTTOM RIGHT ARC
+        .cubicTo(w, h - r * (1 - k), r * (1 + k), h, r, h)
+        // 🔵 BOTTOM LEFT ARC
+        .cubicTo(r * (1 - k), h, 0, h - r * (1 - k), 0, h - r)
+        .close()
+        .toPath();
+  } else {
+    final r = h / 2;
+    path = builder
+        .moveTo(r, 0)
+        // ✅ TOP SIDE
+        .lineTo(w - r, 0)
+        // 🔵 TOP RIGHT ARC
+        .cubicTo(w - r * (1 - k), 0, w, r * (1 - k), w, r)
+        // 🔵 BOTTOM RIGHT ARC
+        .cubicTo(w, h - r * (1 - k), w - r * (1 - k), h, w - r, h)
+        // ✅ BOTTOM SIDE
+        .lineTo(r, h)
+        // 🔵 BOTTOM LEFT ARC
+        .cubicTo(r * (1 - k), h, 0, h - r * (1 - k), 0, r)
+        // 🔵 TOP LEFT ARC
+        .cubicTo(0, r * (1 - k), r * (1 - k), 0, r, 0)
+        .close()
+        .toPath();
+  }
 
   return CropShape(
-    type: CropShapeType.arch,
+    type: CropShapeType.capsule,
     path: path,
     vgPath: path,
   );
